@@ -1,0 +1,39 @@
+{
+  "name": "hookflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reliable webhook infrastructure and event delivery platform",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "dependencies": {
+    "@prisma/client": "^7.10.1",
+    "axios": "^1.22.0",
+    "bcryptjs": "^3.0.3",
+    "bullmq": "^6.7.13",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "ioredis": "^6.1.1",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "prisma": "^8.0.0-rc.40",
+    "supertest": "^7.3.2"
+  },
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "worker": "node worker.js",
+    "worker:dev": "nodemon worker.js",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate"
+  }
+}
