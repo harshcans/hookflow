@@ -35,6 +35,7 @@
     "start": "node server.js",
     "worker": "node worker.js",
     "worker:dev": "nodemon worker.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate"
   },
