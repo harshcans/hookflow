@@ -18,6 +18,10 @@ export function createApp() {
     response.status(200).json({ status: "ok", service: "hookflow-api" });
   });
 
+  app.use((_request, response) => {
+    response.status(404).json({ error: "Route not found" });
+  });
+
   app.use((error, _request, response, _next) => {
     console.error("Unhandled request error", error);
     response.status(error.status ?? 500).json({ error: "Internal server error" });

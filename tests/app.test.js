@@ -10,3 +10,12 @@ describe("GET /health", () => {
     expect(response.body).toEqual({ status: "ok", service: "hookflow-api" });
   });
 });
+
+describe("unknown routes", () => {
+  it("returns a JSON 404 response", async () => {
+    const response = await request(createApp()).get("/missing");
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: "Route not found" });
+  });
+});
