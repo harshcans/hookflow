@@ -23,8 +23,15 @@ export function createApp() {
   });
 
   app.use((error, _request, response, _next) => {
+    if (error.type === "entity.parse.failed") {
+      return response.status(400).json({ error: "Invalid JSON request body" });
+    }
+
     console.error("Unhandled request error", error);
-    response.status(error.status ?? 500).json({ error: "Internal server error" });
+    const status = error.status ?? 500;
+    response.status(status).json({
+      error: status < 500 ? "Request could not be processed" : "Internal server error",
+    });
   });
 
   return app;

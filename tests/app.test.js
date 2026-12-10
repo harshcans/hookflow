@@ -19,3 +19,15 @@ describe("unknown routes", () => {
     expect(response.body).toEqual({ error: "Route not found" });
   });
 });
+
+describe("invalid request JSON", () => {
+  it("returns a clear 400 response", async () => {
+    const response = await request(createApp())
+      .post("/health")
+      .set("Content-Type", "application/json")
+      .send("{");
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: "Invalid JSON request body" });
+  });
+});
