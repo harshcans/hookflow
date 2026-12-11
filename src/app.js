@@ -7,10 +7,14 @@ import healthRoutes from "./routes/health.routes.js";
 
 export function createApp() {
   const app = express();
+  const allowedOrigins = process.env.CORS_ORIGIN
+    ?.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean) ?? false;
 
   app.disable("x-powered-by");
   app.use(helmet());
-  app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") ?? false }));
+  app.use(cors({ origin: allowedOrigins }));
   app.use(express.json({ limit: "1mb" }));
   app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
   app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: "draft-8", legacyHeaders: false }));

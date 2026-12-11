@@ -53,3 +53,24 @@ describe("oversized request JSON", () => {
     expect(response.body).toEqual({ error: "Request body exceeds the 1 MB limit" });
   });
 });
+
+describe("CORS configuration", () => {
+  it("trims spaces around configured allowed origins", async () => {
+    const previousOrigins = process.env.CORS_ORIGIN;
+    process.env.CORS_ORIGIN = "https://app.example.com, https://admin.example.com ";
+
+    try {
+      const response = await request(createApp())
+        .get("/health")
+        .set("Origin", "https://admin.example.com");
+
+      expect(response.headers["access-control-allow-origin"]).toBe("https://admin.example.com");
+    } finally {
+      if (previousOrigins === undefined) {
+        delete process.env.CORS_ORIGIN;
+      } else {
+        process.env.CORS_ORIGIN = previousOrigins;
+      }
+    }
+  });
+});
