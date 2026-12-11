@@ -3,6 +3,7 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import morgan from "morgan";
+import healthRoutes from "./routes/health.routes.js";
 
 export function createApp() {
   const app = express();
@@ -14,9 +15,7 @@ export function createApp() {
   app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
   app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: "draft-8", legacyHeaders: false }));
 
-  app.get("/health", (_request, response) => {
-    response.status(200).json({ status: "ok", service: "hookflow-api" });
-  });
+  app.use(healthRoutes);
 
   app.use((_request, response) => {
     response.status(404).json({ error: "Route not found" });
