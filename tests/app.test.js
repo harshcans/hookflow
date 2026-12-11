@@ -31,3 +31,12 @@ describe("invalid request JSON", () => {
     expect(response.body).toEqual({ error: "Invalid JSON request body" });
   });
 });
+
+describe("security headers", () => {
+  it("hides Express details and sets Helmet headers", async () => {
+    const response = await request(createApp()).get("/health");
+
+    expect(response.headers["x-powered-by"]).toBeUndefined();
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
+  });
+});
