@@ -40,3 +40,16 @@ describe("security headers", () => {
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
   });
 });
+
+describe("oversized request JSON", () => {
+  it("returns a clear 413 response", async () => {
+    const largePayload = JSON.stringify({ data: "x".repeat(1024 * 1024) });
+    const response = await request(createApp())
+      .post("/health")
+      .set("Content-Type", "application/json")
+      .send(largePayload);
+
+    expect(response.status).toBe(413);
+    expect(response.body).toEqual({ error: "Request body exceeds the 1 MB limit" });
+  });
+});

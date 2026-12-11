@@ -25,6 +25,9 @@ export function createApp() {
     if (error.type === "entity.parse.failed") {
       return response.status(400).json({ error: "Invalid JSON request body" });
     }
+    if (error.type === "entity.too.large") {
+      return response.status(413).json({ error: "Request body exceeds the 1 MB limit" });
+    }
 
     console.error("Unhandled request error", error);
     const status = error.status ?? 500;
