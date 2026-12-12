@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import cors from "cors";
 import express from "express";
 import rateLimit from "express-rate-limit";
@@ -15,8 +16,14 @@ export function createApp() {
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(cors({ origin: allowedOrigins }));
+  app.use((request, response, next) => {
+    request.id = randomUUID();
+    response.setHeader("X-Request-Id", request.id);
+    next();
+  });
   app.use(express.json({ limit: "1mb" }));
-  app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+  morgan.token("request-id", (request) => request.id);
+  app.use(morgan(":request-id :method :url :status :response-time ms"));
   app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: "draft-8", legacyHeaders: false }));
 
   app.use(healthRoutes);

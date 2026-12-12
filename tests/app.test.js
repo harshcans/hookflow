@@ -41,6 +41,16 @@ describe("security headers", () => {
   });
 });
 
+describe("request IDs", () => {
+  it("returns a generated request ID in the response headers", async () => {
+    const response = await request(createApp()).get("/health");
+
+    expect(response.headers["x-request-id"]).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+  });
+});
+
 describe("oversized request JSON", () => {
   it("returns a clear 413 response", async () => {
     const largePayload = JSON.stringify({ data: "x".repeat(1024 * 1024) });
