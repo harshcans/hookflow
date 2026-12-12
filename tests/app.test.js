@@ -83,6 +83,25 @@ describe("CORS configuration", () => {
       }
     }
   });
+
+  it("does not allow origins outside the configured list", async () => {
+    const previousOrigins = process.env.CORS_ORIGIN;
+    process.env.CORS_ORIGIN = "https://app.example.com";
+
+    try {
+      const response = await request(createApp())
+        .get("/health")
+        .set("Origin", "https://untrusted.example.net");
+
+      expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+    } finally {
+      if (previousOrigins === undefined) {
+        delete process.env.CORS_ORIGIN;
+      } else {
+        process.env.CORS_ORIGIN = previousOrigins;
+      }
+    }
+  });
 });
 
 describe("API rate limiting", () => {
