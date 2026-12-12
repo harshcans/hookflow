@@ -12,6 +12,7 @@ export function createApp() {
     ?.split(",")
     .map((origin) => origin.trim())
     .filter(Boolean) ?? false;
+  const rateLimitMax = Number.parseInt(process.env.API_RATE_LIMIT_MAX ?? "120", 10);
 
   app.disable("x-powered-by");
   app.use(helmet());
@@ -24,7 +25,12 @@ export function createApp() {
   app.use(express.json({ limit: "1mb" }));
   morgan.token("request-id", (request) => request.id);
   app.use(morgan(":request-id :method :url :status :response-time ms"));
-  app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: "draft-8", legacyHeaders: false }));
+  app.use(rateLimit({
+    windowMs: 60_000,
+    limit: rateLimitMax,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  }));
 
   app.use(healthRoutes);
 

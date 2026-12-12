@@ -84,3 +84,25 @@ describe("CORS configuration", () => {
     }
   });
 });
+
+describe("API rate limiting", () => {
+  it("enforces the configured request limit", async () => {
+    const previousLimit = process.env.API_RATE_LIMIT_MAX;
+    process.env.API_RATE_LIMIT_MAX = "2";
+
+    try {
+      const app = createApp();
+      await request(app).get("/health");
+      await request(app).get("/health");
+      const response = await request(app).get("/health");
+
+      expect(response.status).toBe(429);
+    } finally {
+      if (previousLimit === undefined) {
+        delete process.env.API_RATE_LIMIT_MAX;
+      } else {
+        process.env.API_RATE_LIMIT_MAX = previousLimit;
+      }
+    }
+  });
+});
