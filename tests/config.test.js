@@ -8,6 +8,7 @@ describe("loadConfig", () => {
       port: 3000,
       allowedOrigins: [],
       rateLimitMax: 120,
+      jsonBodyLimitBytes: 1_048_576,
     });
   });
 
@@ -22,11 +23,13 @@ describe("loadConfig", () => {
       port: 8080,
       allowedOrigins: ["https://app.example.com", "https://admin.example.com"],
       rateLimitMax: 50,
+      jsonBodyLimitBytes: 1_048_576,
     });
   });
 
   it("rejects invalid ports and rate limits", () => {
     expect(() => loadConfig({ PORT: "70000" })).toThrow();
     expect(() => loadConfig({ API_RATE_LIMIT_MAX: "0" })).toThrow();
+    expect(() => loadConfig({ JSON_BODY_LIMIT_BYTES: "999" })).toThrow();
   });
 });

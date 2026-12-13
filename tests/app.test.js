@@ -64,7 +64,7 @@ describe("oversized request JSON", () => {
 
     expect(response.status).toBe(413);
     expect(response.body).toEqual({
-      error: "Request body exceeds the 1 MB limit",
+      error: "Request body exceeds the configured size limit",
       requestId: response.headers["x-request-id"],
     });
   });
