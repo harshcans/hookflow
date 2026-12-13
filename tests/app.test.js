@@ -16,7 +16,7 @@ describe("unknown routes", () => {
     const response = await request(createApp()).get("/missing");
 
     expect(response.status).toBe(404);
-    expect(response.body).toEqual({ error: "Route not found" });
+    expect(response.body).toEqual({ error: "Route not found", requestId: response.headers["x-request-id"] });
   });
 });
 
@@ -28,7 +28,10 @@ describe("invalid request JSON", () => {
       .send("{");
 
     expect(response.status).toBe(400);
-    expect(response.body).toEqual({ error: "Invalid JSON request body" });
+    expect(response.body).toEqual({
+      error: "Invalid JSON request body",
+      requestId: response.headers["x-request-id"],
+    });
   });
 });
 
@@ -60,7 +63,10 @@ describe("oversized request JSON", () => {
       .send(largePayload);
 
     expect(response.status).toBe(413);
-    expect(response.body).toEqual({ error: "Request body exceeds the 1 MB limit" });
+    expect(response.body).toEqual({
+      error: "Request body exceeds the 1 MB limit",
+      requestId: response.headers["x-request-id"],
+    });
   });
 });
 

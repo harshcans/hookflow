@@ -31,22 +31,23 @@ export function createApp() {
 
   app.use(healthRoutes);
 
-  app.use((_request, response) => {
-    response.status(404).json({ error: "Route not found" });
+  app.use((request, response) => {
+    response.status(404).json({ error: "Route not found", requestId: request.id });
   });
 
-  app.use((error, _request, response, _next) => {
+  app.use((error, request, response, _next) => {
     if (error.type === "entity.parse.failed") {
-      return response.status(400).json({ error: "Invalid JSON request body" });
+      return response.status(400).json({ error: "Invalid JSON request body", requestId: request.id });
     }
     if (error.type === "entity.too.large") {
-      return response.status(413).json({ error: "Request body exceeds the 1 MB limit" });
+      return response.status(413).json({ error: "Request body exceeds the 1 MB limit", requestId: request.id });
     }
 
     console.error("Unhandled request error", error);
     const status = error.status ?? 500;
     response.status(status).json({
       error: status < 500 ? "Request could not be processed" : "Internal server error",
+      requestId: request.id,
     });
   });
 
