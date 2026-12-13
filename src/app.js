@@ -4,19 +4,16 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import morgan from "morgan";
+import { loadConfig } from "./config/env.js";
 import healthRoutes from "./routes/health.routes.js";
 
 export function createApp() {
   const app = express();
-  const allowedOrigins = process.env.CORS_ORIGIN
-    ?.split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean) ?? false;
-  const rateLimitMax = Number.parseInt(process.env.API_RATE_LIMIT_MAX ?? "120", 10);
+  const config = loadConfig();
 
   app.disable("x-powered-by");
   app.use(helmet());
-  app.use(cors({ origin: allowedOrigins }));
+  app.use(cors({ origin: config.allowedOrigins.length > 0 ? config.allowedOrigins : false }));
   app.use((request, response, next) => {
     request.id = randomUUID();
     response.setHeader("X-Request-Id", request.id);
@@ -27,7 +24,7 @@ export function createApp() {
   app.use(morgan(":request-id :method :url :status :response-time ms"));
   app.use(rateLimit({
     windowMs: 60_000,
-    limit: rateLimitMax,
+    limit: config.rateLimitMax,
     standardHeaders: "draft-8",
     legacyHeaders: false,
   }));

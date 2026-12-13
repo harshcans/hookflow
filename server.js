@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { createApp } from "./src/app.js";
+import { loadConfig } from "./src/config/env.js";
 
-const port = Number(process.env.PORT ?? 3000);
+const { port } = loadConfig();
 const app = createApp();
 
 const server = app.listen(port, "0.0.0.0", () => {

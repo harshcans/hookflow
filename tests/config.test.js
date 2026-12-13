@@ -1,0 +1,32 @@
+import { describe, expect, it } from "@jest/globals";
+import { loadConfig } from "../src/config/env.js";
+
+describe("loadConfig", () => {
+  it("uses safe development defaults", () => {
+    expect(loadConfig({})).toEqual({
+      nodeEnv: "development",
+      port: 3000,
+      allowedOrigins: [],
+      rateLimitMax: 120,
+    });
+  });
+
+  it("parses valid values and normalizes allowed origins", () => {
+    expect(loadConfig({
+      NODE_ENV: "production",
+      PORT: "8080",
+      CORS_ORIGIN: "https://app.example.com, https://admin.example.com ",
+      API_RATE_LIMIT_MAX: "50",
+    })).toEqual({
+      nodeEnv: "production",
+      port: 8080,
+      allowedOrigins: ["https://app.example.com", "https://admin.example.com"],
+      rateLimitMax: 50,
+    });
+  });
+
+  it("rejects invalid ports and rate limits", () => {
+    expect(() => loadConfig({ PORT: "70000" })).toThrow();
+    expect(() => loadConfig({ API_RATE_LIMIT_MAX: "0" })).toThrow();
+  });
+});
