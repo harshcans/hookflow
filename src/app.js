@@ -27,6 +27,9 @@ export function createApp() {
     limit: config.rateLimitMax,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    handler: (_request, response) => {
+      response.status(429).json({ error: "Too many requests. Please try again later." });
+    },
   }));
 
   app.use(healthRoutes);
