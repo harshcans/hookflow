@@ -22,6 +22,20 @@ The event, authentication, database schema, queue, delivery, retry, and dead-let
 
 The worker entry point can be run with `npm run worker`, but it does not process jobs yet. The Prisma schema and migrations will be added in the database milestone.
 
+## API configuration
+
+The API validates its settings at startup. The main options in `.env.example` are:
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `PORT` | Port used by the API server | `3000` |
+| `TRUST_PROXY_HOPS` | Number of trusted proxy hops, used to read the client IP safely behind a known proxy | `0` |
+| `CORS_ORIGIN` | Comma-separated HTTP or HTTPS origins allowed to read API responses in browsers | unset |
+| `API_RATE_LIMIT_MAX` | Requests allowed from one client IP per minute | `120` |
+| `JSON_BODY_LIMIT_BYTES` | Maximum size of a JSON request body | `1048576` |
+
+Only set `TRUST_PROXY_HOPS` to match the actual proxy chain in the hosting environment. Trusting more proxies than the app runs behind can make client IP-based controls unreliable.
+
 ## Learn and build roadmap
 
 1. Project foundation and local development setup
