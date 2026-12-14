@@ -8,6 +8,7 @@ describe("GET /health", () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: "ok", service: "hookflow-api" });
+    expect(response.headers["cache-control"]).toBe("no-store");
   });
 });
 
