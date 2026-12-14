@@ -3,6 +3,7 @@ import { z } from "zod";
 const environmentSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   CORS_ORIGIN: z.string().optional().refine((value) => {
     if (!value) return true;
 
@@ -34,6 +35,7 @@ export function loadConfig(environment = process.env) {
   return {
     nodeEnv: parsed.NODE_ENV,
     port: parsed.PORT,
+    trustProxyHops: parsed.TRUST_PROXY_HOPS,
     allowedOrigins,
     rateLimitMax: parsed.API_RATE_LIMIT_MAX,
     jsonBodyLimitBytes: parsed.JSON_BODY_LIMIT_BYTES,

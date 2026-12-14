@@ -6,6 +6,7 @@ describe("loadConfig", () => {
     expect(loadConfig({})).toEqual({
       nodeEnv: "development",
       port: 3000,
+      trustProxyHops: 0,
       allowedOrigins: [],
       rateLimitMax: 120,
       jsonBodyLimitBytes: 1_048_576,
@@ -16,11 +17,13 @@ describe("loadConfig", () => {
     expect(loadConfig({
       NODE_ENV: "production",
       PORT: "8080",
+      TRUST_PROXY_HOPS: "1",
       CORS_ORIGIN: "https://app.example.com, https://admin.example.com ",
       API_RATE_LIMIT_MAX: "50",
     })).toEqual({
       nodeEnv: "production",
       port: 8080,
+      trustProxyHops: 1,
       allowedOrigins: ["https://app.example.com", "https://admin.example.com"],
       rateLimitMax: 50,
       jsonBodyLimitBytes: 1_048_576,
@@ -29,6 +32,7 @@ describe("loadConfig", () => {
 
   it("rejects invalid ports and rate limits", () => {
     expect(() => loadConfig({ PORT: "70000" })).toThrow();
+    expect(() => loadConfig({ TRUST_PROXY_HOPS: "6" })).toThrow();
     expect(() => loadConfig({ API_RATE_LIMIT_MAX: "0" })).toThrow();
     expect(() => loadConfig({ JSON_BODY_LIMIT_BYTES: "999" })).toThrow();
     expect(() => loadConfig({ CORS_ORIGIN: "ftp://app.example.com" })).toThrow();

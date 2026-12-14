@@ -12,6 +12,7 @@ export function createApp() {
   const config = loadConfig();
 
   app.disable("x-powered-by");
+  app.set("trust proxy", config.trustProxyHops);
   app.use(helmet());
   app.use(cors({ origin: config.allowedOrigins.length > 0 ? config.allowedOrigins : false }));
   app.use((request, response, next) => {

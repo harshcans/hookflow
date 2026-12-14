@@ -131,4 +131,25 @@ describe("API rate limiting", () => {
       }
     }
   });
+
+  it("uses trusted proxy client IPs when configured", async () => {
+    const previousHops = process.env.TRUST_PROXY_HOPS;
+    const previousLimit = process.env.API_RATE_LIMIT_MAX;
+    process.env.TRUST_PROXY_HOPS = "1";
+    process.env.API_RATE_LIMIT_MAX = "1";
+
+    try {
+      const app = createApp();
+      const first = await request(app).get("/health").set("X-Forwarded-For", "203.0.113.10");
+      const second = await request(app).get("/health").set("X-Forwarded-For", "198.51.100.20");
+
+      expect(first.status).toBe(200);
+      expect(second.status).toBe(200);
+    } finally {
+      if (previousHops === undefined) delete process.env.TRUST_PROXY_HOPS;
+      else process.env.TRUST_PROXY_HOPS = previousHops;
+      if (previousLimit === undefined) delete process.env.API_RATE_LIMIT_MAX;
+      else process.env.API_RATE_LIMIT_MAX = previousLimit;
+    }
+  });
 });
