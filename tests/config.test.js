@@ -31,5 +31,7 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ PORT: "70000" })).toThrow();
     expect(() => loadConfig({ API_RATE_LIMIT_MAX: "0" })).toThrow();
     expect(() => loadConfig({ JSON_BODY_LIMIT_BYTES: "999" })).toThrow();
+    expect(() => loadConfig({ CORS_ORIGIN: "ftp://app.example.com" })).toThrow();
+    expect(() => loadConfig({ CORS_ORIGIN: "https://app.example.com/private" })).toThrow();
   });
 });

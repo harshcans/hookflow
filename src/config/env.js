@@ -3,7 +3,23 @@ import { z } from "zod";
 const environmentSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
-  CORS_ORIGIN: z.string().optional(),
+  CORS_ORIGIN: z.string().optional().refine((value) => {
+    if (!value) return true;
+
+    return value.split(",").filter((origin) => origin.trim()).every((origin) => {
+      try {
+        const parsedOrigin = new URL(origin.trim());
+        return ["http:", "https:"].includes(parsedOrigin.protocol)
+          && parsedOrigin.pathname === "/"
+          && !parsedOrigin.search
+          && !parsedOrigin.hash
+          && !parsedOrigin.username
+          && !parsedOrigin.password;
+      } catch {
+        return false;
+      }
+    });
+  }, "CORS origins must be valid HTTP or HTTPS origins without paths or credentials"),
   API_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(120),
   JSON_BODY_LIMIT_BYTES: z.coerce.number().int().min(1_024).max(10_485_760).default(1_048_576),
 });
