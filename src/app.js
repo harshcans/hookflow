@@ -28,7 +28,7 @@ export function createApp() {
   morgan.token("request-id", (request) => request.id);
   app.use(morgan(":request-id :method :url :status :response-time ms"));
   app.use(rateLimit({
-    windowMs: 60_000,
+    windowMs: config.rateLimitWindowMs,
     limit: config.rateLimitMax,
     standardHeaders: "draft-8",
     legacyHeaders: false,
