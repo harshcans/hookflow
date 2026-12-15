@@ -123,7 +123,10 @@ describe("API rate limiting", () => {
       const response = await request(app).get("/health");
 
       expect(response.status).toBe(429);
-      expect(response.body).toEqual({ error: "Too many requests. Please try again later." });
+      expect(response.body).toEqual({
+        error: "Too many requests. Please try again later.",
+        requestId: response.headers["x-request-id"],
+      });
     } finally {
       if (previousLimit === undefined) {
         delete process.env.API_RATE_LIMIT_MAX;
