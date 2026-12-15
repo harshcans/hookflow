@@ -18,6 +18,7 @@ describe("unknown routes", () => {
 
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ error: "Route not found", requestId: response.headers["x-request-id"] });
+    expect(response.headers["cache-control"]).toBe("no-store");
   });
 });
 
