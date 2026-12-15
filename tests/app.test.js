@@ -110,6 +110,28 @@ describe("CORS configuration", () => {
       }
     }
   });
+
+  it("answers preflight requests for an allowed origin", async () => {
+    const previousOrigins = process.env.CORS_ORIGIN;
+    process.env.CORS_ORIGIN = "https://app.example.com";
+
+    try {
+      const response = await request(createApp())
+        .options("/health")
+        .set("Origin", "https://app.example.com")
+        .set("Access-Control-Request-Method", "POST");
+
+      expect(response.status).toBe(204);
+      expect(response.headers["access-control-allow-origin"]).toBe("https://app.example.com");
+      expect(response.headers["access-control-allow-methods"]).toContain("POST");
+    } finally {
+      if (previousOrigins === undefined) {
+        delete process.env.CORS_ORIGIN;
+      } else {
+        process.env.CORS_ORIGIN = previousOrigins;
+      }
+    }
+  });
 });
 
 describe("API rate limiting", () => {
