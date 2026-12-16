@@ -26,7 +26,10 @@ export function createApp() {
   });
   app.use(express.json({ limit: config.jsonBodyLimitBytes }));
   morgan.token("request-id", (request) => request.id);
-  app.use(morgan(":request-id :method :url :status :response-time ms"));
+  const logFormat = config.nodeEnv === "production"
+    ? ':request-id :remote-addr :method :url :status :res[content-length] :response-time ms ":referrer" ":user-agent"'
+    : ":request-id :method :url :status :response-time ms";
+  app.use(morgan(logFormat));
   app.use(rateLimit({
     windowMs: config.rateLimitWindowMs,
     limit: config.rateLimitMax,
