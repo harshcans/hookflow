@@ -37,6 +37,8 @@ The API validates its settings at startup. The main options in `.env.example` ar
 
 Only set `TRUST_PROXY_HOPS` to match the actual proxy chain in the hosting environment. Trusting more proxies than the app runs behind can make client IP-based controls unreliable.
 
+Health probes on `/health` are excluded from the per-IP rate limit so hosting checks continue to work during client traffic spikes. Production request logs include the request ID, client address, response status and size, response time, referrer, and user agent. Use the `X-Request-Id` response header to match an API error to its log entry.
+
 ## Learn and build roadmap
 
 1. Project foundation and local development setup
