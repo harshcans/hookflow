@@ -141,9 +141,9 @@ describe("API rate limiting", () => {
 
     try {
       const app = createApp();
-      await request(app).get("/health");
-      await request(app).get("/health");
-      const response = await request(app).get("/health");
+      await request(app).get("/missing");
+      await request(app).get("/missing");
+      const response = await request(app).get("/missing");
 
       expect(response.status).toBe(429);
       expect(response.body).toEqual({
@@ -167,16 +167,37 @@ describe("API rate limiting", () => {
 
     try {
       const app = createApp();
-      const first = await request(app).get("/health").set("X-Forwarded-For", "203.0.113.10");
-      const second = await request(app).get("/health").set("X-Forwarded-For", "198.51.100.20");
+      const first = await request(app).get("/missing").set("X-Forwarded-For", "203.0.113.10");
+      const second = await request(app).get("/missing").set("X-Forwarded-For", "198.51.100.20");
 
-      expect(first.status).toBe(200);
-      expect(second.status).toBe(200);
+      expect(first.status).toBe(404);
+      expect(second.status).toBe(404);
     } finally {
       if (previousHops === undefined) delete process.env.TRUST_PROXY_HOPS;
       else process.env.TRUST_PROXY_HOPS = previousHops;
       if (previousLimit === undefined) delete process.env.API_RATE_LIMIT_MAX;
       else process.env.API_RATE_LIMIT_MAX = previousLimit;
+    }
+  });
+
+  it("keeps health checks available after a client reaches its limit", async () => {
+    const previousLimit = process.env.API_RATE_LIMIT_MAX;
+    process.env.API_RATE_LIMIT_MAX = "1";
+
+    try {
+      const app = createApp();
+      await request(app).get("/missing");
+      const limited = await request(app).get("/missing");
+      const health = await request(app).get("/health");
+
+      expect(limited.status).toBe(429);
+      expect(health.status).toBe(200);
+    } finally {
+      if (previousLimit === undefined) {
+        delete process.env.API_RATE_LIMIT_MAX;
+      } else {
+        process.env.API_RATE_LIMIT_MAX = previousLimit;
+      }
     }
   });
 });

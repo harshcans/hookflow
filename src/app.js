@@ -32,6 +32,7 @@ export function createApp() {
     limit: config.rateLimitMax,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    skip: (request) => request.path === "/health",
     handler: (request, response) => {
       response.status(429).json({
         error: "Too many requests. Please try again later.",
