@@ -200,4 +200,28 @@ describe("API rate limiting", () => {
       }
     }
   });
+
+  it("allows requests again after the configured window expires", async () => {
+    const previousLimit = process.env.API_RATE_LIMIT_MAX;
+    const previousWindow = process.env.API_RATE_LIMIT_WINDOW_MS;
+    process.env.API_RATE_LIMIT_MAX = "1";
+    process.env.API_RATE_LIMIT_WINDOW_MS = "1000";
+
+    try {
+      const app = createApp();
+      const first = await request(app).get("/missing");
+      const blocked = await request(app).get("/missing");
+      await new Promise((resolve) => setTimeout(resolve, 1_100));
+      const afterWindow = await request(app).get("/missing");
+
+      expect(first.status).toBe(404);
+      expect(blocked.status).toBe(429);
+      expect(afterWindow.status).toBe(404);
+    } finally {
+      if (previousLimit === undefined) delete process.env.API_RATE_LIMIT_MAX;
+      else process.env.API_RATE_LIMIT_MAX = previousLimit;
+      if (previousWindow === undefined) delete process.env.API_RATE_LIMIT_WINDOW_MS;
+      else process.env.API_RATE_LIMIT_WINDOW_MS = previousWindow;
+    }
+  });
 });
