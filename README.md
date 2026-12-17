@@ -29,6 +29,9 @@ The API validates its settings at startup. The main options in `.env.example` ar
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `PORT` | Port used by the API server | `3000` |
+| `HTTP_REQUEST_TIMEOUT_MS` | Maximum time allowed for a complete request | `30000` |
+| `HTTP_HEADERS_TIMEOUT_MS` | Maximum time allowed to receive request headers; keep this at or below the request timeout | `15000` |
+| `HTTP_KEEP_ALIVE_TIMEOUT_MS` | How long an idle keep-alive connection stays open | `5000` |
 | `TRUST_PROXY_HOPS` | Number of trusted proxy hops, used to read the client IP safely behind a known proxy | `0` |
 | `CORS_ORIGIN` | Comma-separated HTTP or HTTPS origins allowed to read API responses in browsers | unset |
 | `API_RATE_LIMIT_MAX` | Requests allowed from one client IP during the configured window | `120` |
@@ -36,6 +39,8 @@ The API validates its settings at startup. The main options in `.env.example` ar
 | `JSON_BODY_LIMIT_BYTES` | Maximum size of a JSON request body | `1048576` |
 
 Only set `TRUST_PROXY_HOPS` to match the actual proxy chain in the hosting environment. Trusting more proxies than the app runs behind can make client IP-based controls unreliable.
+
+On `SIGINT` or `SIGTERM`, the API stops accepting new connections and closes idle connections. If shutdown is requested again, active connections are closed immediately. If the configured port is already occupied, startup reports the bind error and exits with a failure status.
 
 Health probes on `/health` are excluded from the per-IP rate limit so hosting checks continue to work during client traffic spikes. Production request logs include the request ID, client address, response status and size, response time, referrer, and user agent. Use the `X-Request-Id` response header to match an API error to its log entry.
 
