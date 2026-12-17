@@ -3,6 +3,7 @@ import { createApp } from "./src/app.js";
 import { loadConfig } from "./src/config/env.js";
 import { closeHttpServer } from "./src/server/graceful-shutdown.js";
 import { createHttpServer } from "./src/server/http-server.js";
+import { listenHttpServer } from "./src/server/listen.js";
 
 const config = loadConfig();
 const { port } = config;
@@ -10,8 +11,11 @@ const app = createApp();
 const server = createHttpServer(app, config);
 let shutdownPromise;
 
-server.listen(port, "0.0.0.0", () => {
+listenHttpServer(server, port, "0.0.0.0").then(() => {
   console.log(`HookFlow API listening on port ${port}`);
+}).catch((error) => {
+  console.error(`Unable to start HookFlow API on port ${port}: ${error.message}`);
+  process.exitCode = 1;
 });
 
 function shutdown(signal) {
