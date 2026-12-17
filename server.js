@@ -1,11 +1,14 @@
 import "dotenv/config";
 import { createApp } from "./src/app.js";
 import { loadConfig } from "./src/config/env.js";
+import { createHttpServer } from "./src/server/http-server.js";
 
-const { port } = loadConfig();
+const config = loadConfig();
+const { port } = config;
 const app = createApp();
+const server = createHttpServer(app, config);
 
-const server = app.listen(port, "0.0.0.0", () => {
+server.listen(port, "0.0.0.0", () => {
   console.log(`HookFlow API listening on port ${port}`);
 });
 
