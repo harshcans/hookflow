@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it, jest } from "@jest/globals";
 import { closeHttpServer } from "../src/server/graceful-shutdown.js";
 
 describe("closeHttpServer", () => {
@@ -13,5 +13,17 @@ describe("closeHttpServer", () => {
 
     await firstShutdown;
     expect(server.listening).toBe(false);
+  });
+
+  it("force-closes connections when graceful shutdown exceeds its deadline", async () => {
+    const server = {
+      close: () => {},
+      closeIdleConnections: () => {},
+      closeAllConnections: jest.fn(),
+    };
+
+    await expect(closeHttpServer(server, 20))
+      .rejects.toThrow("HTTP server did not close within 20 ms");
+    expect(server.closeAllConnections).toHaveBeenCalledTimes(1);
   });
 });
