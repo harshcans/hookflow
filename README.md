@@ -32,6 +32,7 @@ The API validates its settings at startup. The main options in `.env.example` ar
 | `HTTP_REQUEST_TIMEOUT_MS` | Maximum time allowed for a complete request | `30000` |
 | `HTTP_HEADERS_TIMEOUT_MS` | Maximum time allowed to receive request headers; keep this at or below the request timeout | `15000` |
 | `HTTP_KEEP_ALIVE_TIMEOUT_MS` | How long an idle keep-alive connection stays open | `5000` |
+| `HTTP_SHUTDOWN_TIMEOUT_MS` | Time to wait for graceful shutdown before closing active connections | `10000` |
 | `TRUST_PROXY_HOPS` | Number of trusted proxy hops, used to read the client IP safely behind a known proxy | `0` |
 | `CORS_ORIGIN` | Comma-separated HTTP or HTTPS origins allowed to read API responses in browsers | unset |
 | `API_RATE_LIMIT_MAX` | Requests allowed from one client IP during the configured window | `120` |

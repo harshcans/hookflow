@@ -6,6 +6,7 @@ const environmentSchema = z.object({
   HTTP_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   HTTP_HEADERS_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   HTTP_KEEP_ALIVE_TIMEOUT_MS: z.coerce.number().int().positive().default(5_000),
+  HTTP_SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(10_000),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   CORS_ORIGIN: z.string().optional().refine((value) => {
     if (!value) return true;
@@ -50,6 +51,7 @@ export function loadConfig(environment = process.env) {
     httpRequestTimeoutMs: parsed.HTTP_REQUEST_TIMEOUT_MS,
     httpHeadersTimeoutMs: parsed.HTTP_HEADERS_TIMEOUT_MS,
     httpKeepAliveTimeoutMs: parsed.HTTP_KEEP_ALIVE_TIMEOUT_MS,
+    httpShutdownTimeoutMs: parsed.HTTP_SHUTDOWN_TIMEOUT_MS,
     trustProxyHops: parsed.TRUST_PROXY_HOPS,
     allowedOrigins,
     rateLimitMax: parsed.API_RATE_LIMIT_MAX,

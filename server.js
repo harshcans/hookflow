@@ -25,7 +25,7 @@ function shutdown(signal) {
   }
 
   console.log(`${signal} received; closing HTTP server`);
-  shutdownPromise = closeHttpServer(server).catch((error) => {
+  shutdownPromise = closeHttpServer(server, config.httpShutdownTimeoutMs).catch((error) => {
     console.error("Error while closing HTTP server", error);
     process.exitCode = 1;
   });
