@@ -44,6 +44,7 @@ export function loadConfig(environment = process.env) {
     ?.split(",")
     .map((origin) => origin.trim())
     .filter(Boolean) ?? [];
+  const uniqueAllowedOrigins = [...new Set(allowedOrigins)];
 
   return {
     nodeEnv: parsed.NODE_ENV,
@@ -53,7 +54,7 @@ export function loadConfig(environment = process.env) {
     httpKeepAliveTimeoutMs: parsed.HTTP_KEEP_ALIVE_TIMEOUT_MS,
     httpShutdownTimeoutMs: parsed.HTTP_SHUTDOWN_TIMEOUT_MS,
     trustProxyHops: parsed.TRUST_PROXY_HOPS,
-    allowedOrigins,
+    allowedOrigins: uniqueAllowedOrigins,
     rateLimitMax: parsed.API_RATE_LIMIT_MAX,
     rateLimitWindowMs: parsed.API_RATE_LIMIT_WINDOW_MS,
     jsonBodyLimitBytes: parsed.JSON_BODY_LIMIT_BYTES,

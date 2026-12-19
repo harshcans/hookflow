@@ -45,6 +45,14 @@ describe("loadConfig", () => {
     });
   });
 
+  it("removes repeated origins from the allowlist", () => {
+    const config = loadConfig({
+      CORS_ORIGIN: "https://app.example.com, https://app.example.com",
+    });
+
+    expect(config.allowedOrigins).toEqual(["https://app.example.com"]);
+  });
+
   it("rejects invalid ports and rate limits", () => {
     expect(() => loadConfig({ PORT: "70000" })).toThrow();
     expect(() => loadConfig({ HTTP_REQUEST_TIMEOUT_MS: "10000", HTTP_HEADERS_TIMEOUT_MS: "20000" })).toThrow();
