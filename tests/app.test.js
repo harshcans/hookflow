@@ -10,6 +10,13 @@ describe("GET /health", () => {
     expect(response.body).toEqual({ status: "ok", service: "hookflow-api" });
     expect(response.headers["cache-control"]).toBe("no-store");
   });
+
+  it("supports an explicit liveness probe path", async () => {
+    const response = await request(createApp()).get("/health/live");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok", service: "hookflow-api" });
+  });
 });
 
 describe("unknown routes", () => {
