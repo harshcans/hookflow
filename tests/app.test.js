@@ -17,6 +17,14 @@ describe("GET /health", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: "ok", service: "hookflow-api" });
   });
+
+  it("supports HEAD checks without returning a response body", async () => {
+    const response = await request(createApp()).head("/health/live");
+
+    expect(response.status).toBe(200);
+    expect(response.text).toBeUndefined();
+    expect(response.headers["cache-control"]).toBe("no-store");
+  });
 });
 
 describe("unknown routes", () => {
