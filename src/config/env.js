@@ -25,7 +25,7 @@ const environmentSchema = z.object({
       }
     });
   }, "CORS origins must be valid HTTP or HTTPS origins without paths or credentials"),
-  API_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(120),
+  API_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(100_000).default(120),
   API_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1_000).max(86_400_000).default(60_000),
   JSON_BODY_LIMIT_BYTES: z.coerce.number().int().min(1_024).max(10_485_760).default(1_048_576),
 }).superRefine((settings, context) => {

@@ -51,6 +51,7 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ HTTP_SHUTDOWN_TIMEOUT_MS: "500" })).toThrow();
     expect(() => loadConfig({ TRUST_PROXY_HOPS: "6" })).toThrow();
     expect(() => loadConfig({ API_RATE_LIMIT_MAX: "0" })).toThrow();
+    expect(() => loadConfig({ API_RATE_LIMIT_MAX: "100001" })).toThrow();
     expect(() => loadConfig({ API_RATE_LIMIT_WINDOW_MS: "500" })).toThrow();
     expect(() => loadConfig({ JSON_BODY_LIMIT_BYTES: "999" })).toThrow();
     expect(() => loadConfig({ CORS_ORIGIN: "ftp://app.example.com" })).toThrow();
