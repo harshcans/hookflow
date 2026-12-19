@@ -85,6 +85,24 @@ describe("oversized request JSON", () => {
       requestId: response.headers["x-request-id"],
     });
   });
+
+  it("uses the configured JSON body limit", async () => {
+    const previousLimit = process.env.JSON_BODY_LIMIT_BYTES;
+    process.env.JSON_BODY_LIMIT_BYTES = "1024";
+
+    try {
+      const payload = JSON.stringify({ data: "x".repeat(1_100) });
+      const response = await request(createApp())
+        .post("/health")
+        .set("Content-Type", "application/json")
+        .send(payload);
+
+      expect(response.status).toBe(413);
+    } finally {
+      if (previousLimit === undefined) delete process.env.JSON_BODY_LIMIT_BYTES;
+      else process.env.JSON_BODY_LIMIT_BYTES = previousLimit;
+    }
+  });
 });
 
 describe("CORS configuration", () => {
