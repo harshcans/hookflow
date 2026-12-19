@@ -20,6 +20,8 @@ The event, authentication, database schema, queue, delivery, retry, and dead-let
 4. Start the API with `npm run dev`.
 5. Check `http://localhost:3000/health`; the expected response is `{"status":"ok","service":"hookflow-api"}`.
 
+The same process liveness check is available at `/health/live` for hosting probes. It confirms the API process responds; it does not check PostgreSQL or Redis readiness yet.
+
 The worker entry point can be run with `npm run worker`, but it does not process jobs yet. The Prisma schema and migrations will be added in the database milestone.
 
 ## API configuration
@@ -35,7 +37,7 @@ The API validates its settings at startup. The main options in `.env.example` ar
 | `HTTP_SHUTDOWN_TIMEOUT_MS` | Time to wait for graceful shutdown before closing active connections | `10000` |
 | `TRUST_PROXY_HOPS` | Number of trusted proxy hops, used to read the client IP safely behind a known proxy | `0` |
 | `CORS_ORIGIN` | Comma-separated HTTP or HTTPS origins allowed to read API responses in browsers | unset |
-| `API_RATE_LIMIT_MAX` | Requests allowed from one client IP during the configured window | `120` |
+| `API_RATE_LIMIT_MAX` | Requests allowed from one client IP during the configured window (maximum `100000`) | `120` |
 | `API_RATE_LIMIT_WINDOW_MS` | Rate-limit window duration in milliseconds | `60000` |
 | `JSON_BODY_LIMIT_BYTES` | Maximum size of a JSON request body | `1048576` |
 
