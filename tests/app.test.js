@@ -165,6 +165,8 @@ describe("API rate limiting", () => {
         error: "Too many requests. Please try again later.",
         requestId: response.headers["x-request-id"],
       });
+      expect(response.headers["ratelimit-policy"]).toBeDefined();
+      expect(response.headers.ratelimit).toBeDefined();
     } finally {
       if (previousLimit === undefined) {
         delete process.env.API_RATE_LIMIT_MAX;
