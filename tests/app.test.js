@@ -147,6 +147,23 @@ describe("CORS configuration", () => {
       }
     }
   });
+
+  it("does not grant preflight access to an untrusted origin", async () => {
+    const previousOrigins = process.env.CORS_ORIGIN;
+    process.env.CORS_ORIGIN = "https://app.example.com";
+
+    try {
+      const response = await request(createApp())
+        .options("/health")
+        .set("Origin", "https://untrusted.example.net")
+        .set("Access-Control-Request-Method", "POST");
+
+      expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+    } finally {
+      if (previousOrigins === undefined) delete process.env.CORS_ORIGIN;
+      else process.env.CORS_ORIGIN = previousOrigins;
+    }
+  });
 });
 
 describe("API rate limiting", () => {
