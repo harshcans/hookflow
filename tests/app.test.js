@@ -160,11 +160,14 @@ describe("CORS configuration", () => {
       const response = await request(createApp())
         .options("/health")
         .set("Origin", "https://app.example.com")
-        .set("Access-Control-Request-Method", "POST");
+        .set("Access-Control-Request-Method", "POST")
+        .set("Access-Control-Request-Headers", "authorization, content-type");
 
       expect(response.status).toBe(204);
       expect(response.headers["access-control-allow-origin"]).toBe("https://app.example.com");
       expect(response.headers["access-control-allow-methods"]).toContain("POST");
+      expect(response.headers["access-control-allow-headers"]).toContain("authorization");
+      expect(response.headers["access-control-allow-headers"]).toContain("content-type");
     } finally {
       if (previousOrigins === undefined) {
         delete process.env.CORS_ORIGIN;
