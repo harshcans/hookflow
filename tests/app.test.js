@@ -69,6 +69,14 @@ describe("request IDs", () => {
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
   });
+
+  it("generates a different ID for each request", async () => {
+    const app = createApp();
+    const first = await request(app).get("/health");
+    const second = await request(app).get("/health");
+
+    expect(first.headers["x-request-id"]).not.toBe(second.headers["x-request-id"]);
+  });
 });
 
 describe("oversized request JSON", () => {
