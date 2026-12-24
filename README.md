@@ -59,3 +59,7 @@ Health probes on `/health` are excluded from the per-IP rate limit so hosting ch
 8. Tests, API docs, security hardening, and deployment preparation
 
 Each milestone should leave a working checkpoint and a focused Git commit. Commit messages describe the change in my own words.
+
+
+## Contributing
+Please open a focused pull request for each change and include a concise description of the behavior it improves.
